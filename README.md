@@ -2,7 +2,7 @@
 
 **An AI-powered tool that reads your resume, compares it to a job posting, tells you exactly what's missing, and then runs you through a mock interview — with real feedback.**
 
-Built with **React** (frontend) + **Node.js / Express** (backend) + **Claude AI** (Anthropic API).
+Built with **React** (frontend) + **Node.js / Express** (backend) + **Gemini AI** (Gemini API).
 
 ---
 
@@ -10,7 +10,7 @@ Built with **React** (frontend) + **Node.js / Express** (backend) + **Claude AI*
 
 1. You upload your resume as a **PDF**.
 2. You paste in a **job description** you're applying to.
-3. Claude AI reads both and gives you:
+3. Gemini AI reads both and gives you:
    - A **Match Score** (0–100%)
    - Skills you **already have** that match the job
    - Skills you're **missing** (the exact keywords recruiters/ATS bots look for)
@@ -26,8 +26,8 @@ Built with **React** (frontend) + **Node.js / Express** (backend) + **Claude AI*
 
 Imagine you have two friends:
 
-- **Friend #1 (the Frontend / React)** — This is the friend who talks to *you*. They show you buttons, boxes to type in, and pretty results on screen.
-- **Friend #2 (the Backend / Node.js)** — This is the friend who does the *actual work* behind the scenes. They read your PDF, talk to the AI (Claude), and send the answer back.
+- **Friend #1 (the Frontend / React)** — This is the friend who talks to _you_. They show you buttons, boxes to type in, and pretty results on screen.
+- **Friend #2 (the Backend / Node.js)** — This is the friend who does the _actual work_ behind the scenes. They read your PDF, talk to the AI (Gemini), and send the answer back.
 
 Friend #1 never talks to the AI directly (that would expose your secret API key to anyone visiting the website!). Instead, Friend #1 always asks Friend #2 to do it. That's why this project has **two folders** — `frontend` and `backend` — and **why you need to run both** at the same time.
 
@@ -43,7 +43,7 @@ resume-tailor/
 │   │   └── interview.js     → generates + grades interview questions
 │   ├── utils/
 │   │   ├── pdfParser.js     → reads text out of your PDF resume
-│   │   └── anthropicClient.js → talks to Claude AI
+│   │   └── anthropicClient.js → talks to Gemini AI
 │   ├── middleware/upload.js → handles the file upload safely
 │   ├── server.js            → starts the backend server
 │   ├── package.json
@@ -73,23 +73,25 @@ resume-tailor/
 
 Before touching any code, install these **3 things** on your computer (one time only):
 
-| # | What | Why you need it | Download link |
-|---|------|------------------|----------------|
-| 1 | **Node.js** (version 18 or higher) | Runs both the frontend and backend | https://nodejs.org (click the button that says **LTS**) |
-| 2 | **A code editor** (VS Code recommended) | So you can open and look at the project | https://code.visualstudio.com |
-| 3 | **Git** | Lets you push this project to GitHub | https://git-scm.com/downloads |
+| #   | What                                    | Why you need it                         | Download link                                           |
+| --- | --------------------------------------- | --------------------------------------- | ------------------------------------------------------- |
+| 1   | **Node.js** (version 18 or higher)      | Runs both the frontend and backend      | https://nodejs.org (click the button that says **LTS**) |
+| 2   | **A code editor** (VS Code recommended) | So you can open and look at the project | https://code.visualstudio.com                           |
+| 3   | **Git**                                 | Lets you push this project to GitHub    | https://git-scm.com/downloads                           |
 
 You will also need:
 
-| # | What | Why | Link |
-|---|------|-----|------|
-| 4 | A **free Anthropic account + API key** | This is what powers the AI. Without it, the AI features won't work. | https://console.anthropic.com/settings/keys |
-| 5 | A **free GitHub account** | To store/push your code and deploy it | https://github.com/signup |
+| #   | What                                          | Why                                                                 | Link                               |
+| --- | --------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- |
+| 4   | A **free Google AI Studio account + API key** | This is what powers the AI. Without it, the AI features won't work. | https://aistudio.google.com/apikey |
+| 5   | A **free GitHub account**                     | To store/push your code and deploy it                               | https://github.com/signup          |
 
 > 💡 **How to check if Node is installed:** Open a terminal (on Windows: search "Command Prompt" or "PowerShell"; on Mac: search "Terminal") and type:
+>
 > ```
 > node -v
 > ```
+>
 > If you see something like `v18.20.0` or higher, you're good!
 
 ---
@@ -105,19 +107,22 @@ You will also need:
 
 ## 🔑 Step 2: Add your secret AI key (backend)
 
-The backend needs your Anthropic API key to talk to Claude AI.
+The backend needs your Gemini API key to talk to Gemini AI.
 
 1. In the terminal, type:
+
    ```bash
    cd backend
    cp .env.example .env
    ```
-   *(On Windows, if `cp` doesn't work, just manually duplicate the `.env.example` file and rename the copy to `.env`)*
+
+   _(On Windows, if `cp` doesn't work, just manually duplicate the `.env.example` file and rename the copy to `.env`)_
 
 2. Open the new `.env` file in VS Code and paste in your real key:
+
    ```
-   ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxxxxxxxxx
-   ANTHROPIC_MODEL=claude-sonnet-5
+   GEMINI_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   GEMINI_MODEL=gemini-3.5-flash-lite
    PORT=5000
    FRONTEND_URL=http://localhost:5173
    ```
@@ -138,6 +143,7 @@ npm start
 ```
 
 You should see:
+
 ```
 ✅ Resume Tailor backend running at http://localhost:5000
 ```
@@ -158,12 +164,14 @@ npm run dev
 ```
 
 You should see something like:
+
 ```
   VITE ready
   ➜  Local:   http://localhost:5173/
 ```
 
 Now open your browser and go to:
+
 ```
 http://localhost:5173
 ```
@@ -174,13 +182,13 @@ http://localhost:5173
 
 ## 🧪 Quick troubleshooting
 
-| Problem | Fix |
-|---|---|
-| "Failed to fetch" or blank results | Make sure the **backend terminal** is still running and shows no red errors. |
-| "ANTHROPIC_API_KEY is not set" warning | You forgot Step 2 — add your real key to `backend/.env` and restart the backend (`Ctrl+C` then `npm start` again). |
-| "Only PDF files are allowed" | Your resume must be saved as a `.pdf` file, not `.docx` or `.txt`. |
-| Port already in use | Something else is using port 5000 or 5173. Close other running servers, or change `PORT` in `backend/.env`. |
-| CORS error in browser console | Make sure `FRONTEND_URL` in `backend/.env` matches the URL your frontend is actually running on. |
+| Problem                             | Fix                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| "Failed to fetch" or blank results  | Make sure the **backend terminal** is still running and shows no red errors.                                       |
+| "GEMINI_API_KEY is not set" warning | You forgot Step 2 — add your real key to `backend/.env` and restart the backend (`Ctrl+C` then `npm start` again). |
+| "Only PDF files are allowed"        | Your resume must be saved as a `.pdf` file, not `.docx` or `.txt`.                                                 |
+| Port already in use                 | Something else is using port 5000 or 5173. Close other running servers, or change `PORT` in `backend/.env`.        |
+| CORS error in browser console       | Make sure `FRONTEND_URL` in `backend/.env` matches the URL your frontend is actually running on.                   |
 
 ---
 
@@ -218,8 +226,8 @@ Since this app has two parts, you'll deploy them **separately**, and it's free o
    - **Build Command:** `npm install`
    - **Start Command:** `npm start`
 5. Under **Environment Variables**, add:
-   - `ANTHROPIC_API_KEY` → your real key
-   - `ANTHROPIC_MODEL` → `claude-sonnet-5`
+   - `GEMINI_API_KEY` → your real key
+   - `GEMINI_MODEL` → `gemini-3.5-flash-lite`
    - `FRONTEND_URL` → (you'll fill this in after Step B, once you know your frontend's URL)
 6. Click **Create Web Service**. Wait for it to say "Live." Copy the URL it gives you — it'll look like `https://resume-tailor-backend.onrender.com`.
 
@@ -244,21 +252,21 @@ That's it — your app is now **live on the internet** for anyone to use! 🌍
 
 ## 🔒 A note on safety
 
-- Your Anthropic API key is only ever used on the **backend** — it never gets sent to the browser, so nobody can steal it by viewing your website's source code.
+- Your Gemini API key is only ever used on the **backend** — it never gets sent to the browser, so nobody can steal it by viewing your website's source code.
 - Uploaded resumes are read **in memory only** and are never saved to disk or a database. Nothing about your resume is stored anywhere.
 
 ---
 
 ## 🧰 Tech stack summary
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18 + Vite |
-| Backend | Node.js + Express |
-| AI | Claude (Anthropic API) |
-| PDF parsing | `pdf-parse` |
-| File uploads | `multer` |
-| Styling | Plain CSS (no framework, fully custom) |
+| Layer        | Technology                             |
+| ------------ | -------------------------------------- |
+| Frontend     | React 18 + Vite                        |
+| Backend      | Node.js + Express                      |
+| AI           | Google Gemini (free tier API)          |
+| PDF parsing  | `pdf-parse`                            |
+| File uploads | `multer`                               |
+| Styling      | Plain CSS (no framework, fully custom) |
 
 ---
 

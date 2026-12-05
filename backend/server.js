@@ -25,12 +25,16 @@ app.use("/api/interview", interviewRoute);
 // Friendly error handler for uncaught issues (e.g. bad file uploads)
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(err.status || 500).json({ error: err.message || "Unexpected server error." });
+  res
+    .status(err.status || 500)
+    .json({ error: err.message || "Unexpected server error." });
 });
 
 app.listen(PORT, () => {
   console.log(`✅ Resume Tailor backend running at http://localhost:${PORT}`);
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.warn("⚠️  WARNING: ANTHROPIC_API_KEY is not set in your .env file. AI features will fail until you add it.");
+  if (!process.env.GEMINI_API_KEY) {
+    console.warn(
+      "⚠️  WARNING: GEMINI_API_KEY is not set in your .env file. AI features will fail until you add it.",
+    );
   }
 });

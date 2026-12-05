@@ -11,7 +11,9 @@ export async function extractTextFromPDF(fileBuffer) {
     const text = data.text?.trim();
 
     if (!text) {
-      throw new Error("No readable text found in this PDF. Try a different file.");
+      throw new Error(
+        "No readable text found in this PDF. Try a different file.",
+      );
     }
 
     return text;

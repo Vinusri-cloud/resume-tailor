@@ -1,38 +1,24 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5";
+async function askJSON(systemPrompt, userPrompt) {
+  const response = await ai.models.generateContent({
+    model: MODEL,
+    contents: userPrompt,
+    config: {
+      systemInstruction: systemPrompt,
+      responseMimeType: "application/json",
+    },
+  });
 
-/**
- * Pulls the text out of a Claude API response.
- */
-function getText(response) {
-  return response.content
-    .filter((block) => block.type === "text")
-    .map((block) => block.text)
-    .join("\n");
+  return JSON.parse(response.text);
 }
 
-/**
- * Strips ```json fences if Claude wraps its answer in a code block.
- */
-function cleanJSON(raw) {
-  return raw
-    .replace(/```json/gi, "")
-    .replace(/```/g, "")
-    .trim();
-}
-
-/**
- * Compares a resume against a job description and returns a structured
- * match analysis: score, missing skills, matched skills, and suggestions.
- */
 export async function analyzeResumeAgainstJob(resumeText, jobDescription) {
   const systemPrompt = `You are an expert technical recruiter and ATS (Applicant Tracking System) analyst.
 You compare resumes against job descriptions and give honest, specific, actionable feedback.
@@ -66,22 +52,14 @@ Rules:
 - Keep each array to 3-8 concise items.
 - Output raw JSON only.`;
 
-  const response = await anthropic.messages.create({
-    model: MODEL,
-    max_tokens: 2000,
-    system: systemPrompt,
-    messages: [{ role: "user", content: userPrompt }],
-  });
-
-  const raw = cleanJSON(getText(response));
-  return JSON.parse(raw);
+  return askJSON(systemPrompt, userPrompt);
 }
 
-/**
- * Generates a set of role-specific mock interview questions based on
- * the job description (and optionally the resume for personalization).
- */
-export async function generateInterviewQuestions(jobDescription, resumeText, count = 5) {
+export async function generateInterviewQuestions(
+  jobDescription,
+  resumeText,
+  count = 5,
+) {
   const systemPrompt = `You are an experienced hiring manager creating a mock interview.
 You always respond with ONLY valid JSON — no preamble, no markdown fences.`;
 
@@ -102,20 +80,9 @@ Return ONLY a JSON object:
   ]
 }`;
 
-  const response = await anthropic.messages.create({
-    model: MODEL,
-    max_tokens: 1500,
-    system: systemPrompt,
-    messages: [{ role: "user", content: userPrompt }],
-  });
-
-  const raw = cleanJSON(getText(response));
-  return JSON.parse(raw);
+  return askJSON(systemPrompt, userPrompt);
 }
 
-/**
- * Grades a user's typed answer to an interview question and gives feedback.
- */
 export async function gradeInterviewAnswer(question, answer, jobDescription) {
   const systemPrompt = `You are a supportive but honest interview coach grading a candidate's mock interview answer.
 You always respond with ONLY valid JSON — no preamble, no markdown fences.`;
@@ -142,13 +109,5 @@ Grade this answer. Return ONLY a JSON object:
   "modelAnswerTips": "<1-2 sentences on what a great answer would include>"
 }`;
 
-  const response = await anthropic.messages.create({
-    model: MODEL,
-    max_tokens: 1000,
-    system: systemPrompt,
-    messages: [{ role: "user", content: userPrompt }],
-  });
-
-  const raw = cleanJSON(getText(response));
-  return JSON.parse(raw);
+  return askJSON(systemPrompt, userPrompt);
 }
